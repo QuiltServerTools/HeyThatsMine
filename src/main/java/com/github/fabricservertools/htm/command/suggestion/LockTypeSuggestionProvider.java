@@ -8,12 +8,12 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 public class LockTypeSuggestionProvider implements SuggestionProvider<CommandSourceStack> {
 
 	@Override
 	public CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggest(Arrays.stream(Lock.Type.values()).map(Lock.Type::uiName), builder);
+        return SuggestionContext.suggest(Arrays.stream(Lock.Type.values()).map(Lock.Type::uiName), builder);
 	}
 }
