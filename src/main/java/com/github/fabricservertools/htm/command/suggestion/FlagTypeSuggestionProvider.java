@@ -1,17 +1,12 @@
 package com.github.fabricservertools.htm.command.suggestion;
 
 import com.github.fabricservertools.htm.api.FlagType;
-import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 
-public class FlagTypeSuggestionProvider implements SuggestionProvider<CommandSourceStack> {
-
-	@Override
-	public CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
+public final class FlagTypeSuggestionProvider {
+	public static final SuggestionProvider<CommandSourceStack> INSTANCE = SuggestionProviders.serverOnly((server, context, builder) -> {
 		String current = builder.getRemaining().toUpperCase();
 
 		for (FlagType flag : FlagType.values()) {
@@ -21,5 +16,8 @@ public class FlagTypeSuggestionProvider implements SuggestionProvider<CommandSou
 		}
 
 		return builder.buildFuture();
+	});
+
+	private FlagTypeSuggestionProvider() {
 	}
 }

@@ -1,19 +1,17 @@
 package com.github.fabricservertools.htm.command.suggestion;
 
 import com.github.fabricservertools.htm.api.Lock;
-import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
-import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 
-public class LockTypeSuggestionProvider implements SuggestionProvider<CommandSourceStack> {
+public final class LockTypeSuggestionProvider {
+	public static final SuggestionProvider<CommandSourceStack> INSTANCE = SuggestionProviders.serverOnly((server, context, builder) ->
+			SuggestionContext.suggest(Arrays.stream(Lock.Type.values()).map(Lock.Type::uiName), builder)
+	);
 
-	@Override
-	public CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-        return SuggestionContext.suggest(Arrays.stream(Lock.Type.values()).map(Lock.Type::uiName), builder);
+	private LockTypeSuggestionProvider() {
 	}
 }

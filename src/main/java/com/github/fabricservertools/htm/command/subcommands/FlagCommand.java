@@ -7,8 +7,6 @@ import com.github.fabricservertools.htm.command.SubCommand;
 import com.github.fabricservertools.htm.command.suggestion.FlagTypeSuggestionProvider;
 import com.github.fabricservertools.htm.interactions.FlagAction;
 import com.github.fabricservertools.htm.interactions.InteractionManager;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -16,6 +14,8 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.datafixers.util.Pair;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.server.level.ServerPlayer;
 import java.util.Optional;
 
@@ -29,9 +29,9 @@ public class FlagCommand implements SubCommand {
         root.then(literal("flag")
                 .requires(PermissionPredicates.require(HTMPermissions.COMMAND_FLAG, true))
                 .executes(this::flagInfo)
-                .then(argument("type", StringArgumentType.word())
-                        .suggests(new FlagTypeSuggestionProvider())
-                        .then(argument("value", BoolArgumentType.bool())
+                .then(argument("type", StringArgument.word())
+                        .suggests(FlagTypeSuggestionProvider.INSTANCE)
+                        .then(argument("value", BooleanArgument.bool())
                                 .executes(context -> flag(context, false)))
                         .executes(context -> flag(context, true)))
         );
@@ -48,8 +48,8 @@ public class FlagCommand implements SubCommand {
 
 	private int flag(CommandContext<CommandSourceStack> context, boolean unset) throws CommandSyntaxException {
 		ServerPlayer player = context.getSource().getPlayerOrException();
-		FlagType type = FlagType.fromString(StringArgumentType.getString(context, "type"));
-		Boolean value = unset ? null : BoolArgumentType.getBool(context, "value");
+		FlagType type = FlagType.fromString(StringArgument.getString(context, "type"));
+		Boolean value = unset ? null : BooleanArgument.getBool(context, "value");
 
 		if (type == null) {
 			throw new SimpleCommandExceptionType(HTMComponents.INVALID_FLAG_TYPE).create();

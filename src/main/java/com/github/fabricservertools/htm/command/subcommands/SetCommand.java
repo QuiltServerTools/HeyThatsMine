@@ -7,13 +7,13 @@ import com.github.fabricservertools.htm.command.SubCommand;
 import com.github.fabricservertools.htm.command.suggestion.LockTypeSuggestionProvider;
 import com.github.fabricservertools.htm.interactions.InteractionManager;
 import com.github.fabricservertools.htm.interactions.SetAction;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.server.level.ServerPlayer;
 
 import static net.minecraft.commands.Commands.argument;
@@ -25,15 +25,15 @@ public class SetCommand implements SubCommand {
     public void register(LiteralArgumentBuilder<CommandSourceStack> root) {
         root.then(literal("set")
                 .requires(PermissionPredicates.require(HTMPermissions.COMMAND_SET, true))
-                .then(argument("type", StringArgumentType.word())
-                        .suggests(new LockTypeSuggestionProvider())
+                .then(argument("type", StringArgument.word())
+                        .suggests(LockTypeSuggestionProvider.INSTANCE)
                         .executes(this::set)
                 )
         );
     }
 
     private int set(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-		Lock.Type type = Lock.Type.fromUiName(StringArgumentType.getString(context, "type"));
+		Lock.Type type = Lock.Type.fromUiName(StringArgument.getString(context, "type"));
 		if (type == null) {
 			throw new SimpleCommandExceptionType(HTMComponents.INVALID_LOCK_TYPE).create();
 		}
